@@ -326,8 +326,21 @@ class PowerSpectrumAnalyzer():
             npoints=self.points_per_iteration,
             outliers_indices_pol0=self.outliers_indices_pol0,
             outliers_indices_pol1=self.outliers_indices_pol1,
+            fft_raw_pol0=self.fft_pol0,
+            fft_raw_pol1=self.fft_pol1
+        )
+
+
+        '''
+        self.thread = CreateFilteredSpectrum(
+            raw_data=self.data,
+            total_iterations=int(self.iterations_le.text()),
+            npoints=self.points_per_iteration,
+            outliers_indices_pol0=self.outliers_indices_pol0,
+            outliers_indices_pol1=self.outliers_indices_pol1,
             fft_raw_pol0=self.fft_pol0
         )
+        '''
 
         # Connessione segnali UI e avanzamento
         self.thread.update_progressbar_value.connect(self.update_filter_progressbar_value)
@@ -507,7 +520,7 @@ class PowerSpectrumAnalyzer():
         self.reset_btn.setEnabled(False)
         
 
-
+    '''
     def save_data(self, real_uint8_pol0, imag_uint8_pol0, real_uint8_pol1, imag_uint8_pol1):
         t_start = time.perf_counter()
         self.statusbar.showMessage('Saving data to disk. Please wait...')
@@ -553,6 +566,43 @@ class PowerSpectrumAnalyzer():
         print("==========================================================\n")
         
         self.statusbar.showMessage('Saving data completed.')
+    '''
+
+    def save_data(self, merged_data, _unused1=None, _unused2=None, _unused3=None):
+        t_start = time.perf_counter()
+        self.statusbar.showMessage('Saving data to disk. Please wait...')
+
+        total_samples = merged_data.shape[0]
+
+        # 1. Aggiornamento in-place del dataset originale (già impacchettato a 4 colonne!)
+        t0 = time.perf_counter()
+        self.data[:total_samples] = merged_data
+        data_length = len(self.data)
+        t_update = time.perf_counter() - t0
+
+        # 2. Preparazione nome file e scrittura
+        t0 = time.perf_counter()
+        file_name_p = self.destination_path + '/' + self.dada_file_object.get_fbasename[0] + "_p" + self.dada_file_object.get_fextention
+
+        print('Writing header to file ' + file_name_p + ' ...')
+        self.dada_file_object.write_DADA_header(file_name_p, self.dada_file_object.get_dict)
+    
+        print('Writing data to file ' + file_name_p + ' ...')
+        self.dada_file_object.write_DADA_data(file_name_p, self.data, data_length)
+        t_write = time.perf_counter() - t0
+
+        t_total = time.perf_counter() - t_start
+
+        print("\n=== TEMPI SALVATAGGIO FILE DADA ===")
+        print(f" Aggiornamento in-place self.data:   {t_update*1000:.2f} ms")
+        print(f" Scrittura Header + DADA su Disco:   {t_write*1000:.2f} ms")
+        print(f"----------------------------------------------------------")
+        print(f" TEMPO TOTALE SALVATAGGIO:           {t_total:.3f} s")
+        print("==========================================================\n")
+        
+        self.statusbar.showMessage('Saving data completed.')
+
+
 
 
 
