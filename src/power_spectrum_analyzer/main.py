@@ -41,23 +41,57 @@ class MainUI(QMainWindow):
         super(MainUI, self).__init__()
 
         # Constructing the absolute path dynamically to the .ui file located within the 'gui' folder
-        ui_path = os.path.join(self.script_directory, "gui", "power_spectrum_analyzer_gui.ui")
+        ui_path = os.path.join(self.script_directory, "gui", "power_spectrum_analyzer_gui_v2.ui")
         uic.loadUi(ui_path, self)
 
         # Set the fixed size of the window (width, height)
-        self.setFixedSize(1500, 960)
+        self.setFixedSize(1600, 1000)
 
         # Pass the .ui widgets and default_data_dir to PowerSpectrumAnalyzer for initialization
+        #self.power_spectrum_analyzer = PowerSpectrumAnalyzer(
+        #    self.load_btn, self.save_btn, self.start_btn,
+        #    self.filter_btn, self.reset_btn, self.wpoints_pol_left_cmb, self.wpoints_pol_right_cmb,
+        #    self.threshold_pol_left_psa_hs, self.threshold_pol_right_psa_hs, self.iterations_le, self.data_processing_method_psa_cb,
+        #    self.data_processing_start_psa_pbar, self.data_processing_filter_psa_pbar, self.threshold_pol_left_lb, self.threshold_pol_right_lb,
+        #    self.iterations_lb, self.gp_vl_raw_data, self.gp_vl_filtered_data, self.source_name_val, self.ra_val, self.dec_val,
+        #    self.telescope_val, self.instrument_val, self.frequency_val, self.bandwidth_val, self.sampling_time_val, self.iterations_val,
+        #    self.iterations_per_second_val, self.points_per_iteration_val, self.spectrum_channels_val, self.filename_val, self.statusbar,
+        #    self.advanced_btn, default_data_dir=default_data_dir
+        #)
+        
         self.power_spectrum_analyzer = PowerSpectrumAnalyzer(
-            self.load_btn, self.save_btn, self.start_btn,
-            self.filter_btn, self.reset_btn, self.wpoints_pol_left_cmb, self.wpoints_pol_right_cmb,
-            self.threshold_pol_left_psa_hs, self.threshold_pol_right_psa_hs, self.iterations_le, self.data_processing_method_psa_cb,
-            self.data_processing_start_psa_pbar, self.data_processing_filter_psa_pbar, self.threshold_pol_left_lb, self.threshold_pol_right_lb,
-            self.iterations_lb, self.gp_vl_raw_data, self.gp_vl_filtered_data, self.source_name_val, self.ra_val, self.dec_val,
-            self.telescope_val, self.instrument_val, self.frequency_val, self.bandwidth_val, self.sampling_time_val, self.iterations_val,
-            self.iterations_per_second_val, self.points_per_iteration_val, self.spectrum_channels_val, self.filename_val, self.statusbar,
-            self.advanced_btn, default_data_dir=default_data_dir
+            self.advanced_btn,
+            self.load_btn, 
+            self.save_btn, 
+            self.start_btn,
+            self.filter_btn, 
+            self.reset_btn,
+            self.threshold_pol_left_psa_hs, 
+            self.threshold_pol_right_psa_hs, 
+            self.iterations_le, 
+            self.data_processing_method_psa_cb,
+            self.data_processing_start_psa_pbar, 
+            self.data_processing_filter_psa_pbar, 
+            self.threshold_pol_left_lb, 
+            self.threshold_pol_right_lb,
+            self.iterations_lb, 
+            self.gp_vl_diagnostics, 
+            self.source_name_val, 
+            self.ra_val, self.dec_val,
+            self.telescope_val, 
+            self.instrument_val, 
+            self.frequency_val, 
+            self.bandwidth_val, 
+            self.sampling_time_val, 
+            self.iterations_val,
+            self.iterations_per_second_val, 
+            self.points_per_iteration_val, 
+            self.spectrum_channels_val, 
+            self.filename_val, 
+            self.statusbar,
+            default_data_dir=default_data_dir
         )
+
 
     def get_data_directory(self, app_path, config_filename="config.ini"):
         config_path = os.path.join(app_path, config_filename)

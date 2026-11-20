@@ -8,6 +8,7 @@ from .dada_analyzer import DetectOutliers
 from .dada_file_manager import dada_file_manager
 from .graphcreator import GraphCreator
 from .graphcreator import AdvancedDiagnosticsDialog
+from .graphcreator import DiagnosticsPanelWidget
 
 from PyQt5.QtGui import QIntValidator
 from PyQt5.QtWidgets import QFileDialog
@@ -47,7 +48,7 @@ class PowerSpectrumAnalyzer():
 
     destination_path = ""
     
-
+    '''
     def __init__(self, load_btn, save_btn, start_btn, filter_btn, reset_btn, wpoints_pol_left_cmb, wpoints_pol_right_cmb,
             threshold_pol_left_psa_hs, threshold_pol_right_psa_hs, iterations_le, data_processing_method_psa_cb,
             data_processing_start_psa_pbar, data_processing_filter_psa_pbar, threshold_pol_left_lb, threshold_pol_right_lb, iterations_lb,
@@ -55,6 +56,43 @@ class PowerSpectrumAnalyzer():
             telescope_val, instrument_val, frequency_val, bandwidth_val, sampling_time_val, iterations_val,
                  interations_per_second_val, points_per_iteration_val, spectrum_channels_val, filename_val, statusbar, advanced_btn,
                  default_data_dir=""):
+    '''
+    def __init__(self, 
+        advanced_btn,
+        load_btn, 
+        save_btn, 
+        start_btn, 
+        filter_btn, 
+        reset_btn,
+        threshold_pol_left_psa_hs, 
+        threshold_pol_right_psa_hs, 
+        iterations_le, 
+        data_processing_method_psa_cb,
+        data_processing_start_psa_pbar, 
+        data_processing_filter_psa_pbar, 
+        threshold_pol_left_lb, 
+        threshold_pol_right_lb, 
+        iterations_lb,
+        gp_vl_diagnostics, 
+        source_name_val, 
+        ra_val, 
+        dec_val,
+        telescope_val, 
+        instrument_val, 
+        frequency_val, 
+        bandwidth_val, 
+        sampling_time_val, 
+        iterations_val,
+        interations_per_second_val, 
+        points_per_iteration_val, 
+        spectrum_channels_val, 
+        filename_val, 
+        statusbar,
+        default_data_dir=""
+    ):
+
+
+
 
         #self.debug_on = debug_on
 
@@ -64,8 +102,8 @@ class PowerSpectrumAnalyzer():
         self.start_btn = start_btn
         self.filter_btn = filter_btn
         self.reset_btn = reset_btn
-        self.wpoints_pol_left_cmb = wpoints_pol_left_cmb
-        self.wpoints_pol_right_cmb = wpoints_pol_right_cmb
+        #self.wpoints_pol_left_cmb = wpoints_pol_left_cmb
+        #self.wpoints_pol_right_cmb = wpoints_pol_right_cmb
         self.threshold_pol_left_psa_hs = threshold_pol_left_psa_hs
         self.threshold_pol_right_psa_hs = threshold_pol_right_psa_hs
         self.iterations_le = iterations_le
@@ -75,8 +113,9 @@ class PowerSpectrumAnalyzer():
         self.threshold_pol_left_lb = threshold_pol_left_lb
         self.threshold_pol_right_lb = threshold_pol_right_lb
         self.iterations_lb = iterations_lb
-        self.gp_vl_raw_data = gp_vl_raw_data
-        self.gp_vl_filtered_data = gp_vl_filtered_data
+        self.gp_vl_diagnostics = gp_vl_diagnostics
+        #self.gp_vl_raw_data = gp_vl_raw_data
+        #self.gp_vl_filtered_data = gp_vl_filtered_data
         self.source_name_val = source_name_val
         self.ra_val = ra_val
         self.dec_val = dec_val
@@ -102,17 +141,17 @@ class PowerSpectrumAnalyzer():
 
         # Add combobox drop down list values
         self.data_processing_method_psa_cb.addItems(self.PROCESSING_METHODS)
-        self.wpoints_pol_left_cmb.addItems(self.WPOINTS)
-        self.wpoints_pol_right_cmb.addItems(self.WPOINTS)
+        #self.wpoints_pol_left_cmb.addItems(self.WPOINTS)
+        #self.wpoints_pol_right_cmb.addItems(self.WPOINTS)
        
         # Set the max number of visible items in the combobox dropdown list
         self.data_processing_method_psa_cb.setMaxVisibleItems(5) 
-        self.wpoints_pol_left_cmb.setMaxVisibleItems(5) 
-        self.wpoints_pol_right_cmb.setMaxVisibleItems(5)
+        #self.wpoints_pol_left_cmb.setMaxVisibleItems(5) 
+        #self.wpoints_pol_right_cmb.setMaxVisibleItems(5)
 
         # Set visible item of the combobox dropdown list 
-        self.wpoints_pol_left_cmb.setCurrentIndex(4)
-        self.wpoints_pol_right_cmb.setCurrentIndex(4)
+        #self.wpoints_pol_left_cmb.setCurrentIndex(4)
+        #self.wpoints_pol_right_cmb.setCurrentIndex(4)
        
         # Set the lower and upper limits of the threshold for the horizontal sliders
         self.threshold_pol_left_psa_hs.setMinimum(0)  # Lower limit 
@@ -152,11 +191,18 @@ class PowerSpectrumAnalyzer():
         self.iterations_lb.setText('ITERATIONS [0]')
 
         # Add an empty plot in the plot area
-        self.graph = GraphCreator()
-        canvas_raw_data = self.graph.create_MPL_empty_plot('RAW DATA')
-        canvas_filtered_data = self.graph.create_MPL_empty_plot('FILTERED DATA')
-        self.gp_vl_raw_data.addWidget(canvas_raw_data)
-        self.gp_vl_filtered_data.addWidget(canvas_filtered_data)
+        #self.graph = GraphCreator()
+        #canvas_raw_data = self.graph.create_MPL_empty_plot('RAW DATA')
+        #canvas_filtered_data = self.graph.create_MPL_empty_plot('FILTERED DATA')
+
+        # Initialize integrated 2x2 dual-polarization diagnostics widget (starts with 4 empty subplots)
+        self.diag_widget = DiagnosticsPanelWidget()
+        self.gp_vl_diagnostics.addWidget(self.diag_widget)
+        
+
+
+        #self.gp_vl_raw_data.addWidget(canvas_raw_data)
+        #self.gp_vl_filtered_data.addWidget(canvas_filtered_data)
 
 
 
@@ -242,8 +288,35 @@ class PowerSpectrumAnalyzer():
                     widget.deleteLater()
 
 
-
+    
     def display_plot(self, psd_pol0, psd_pol1, fft_pol0, fft_pol1):
+        self.psd_pol0 = psd_pol0
+        self.psd_pol1 = psd_pol1
+        self.fft_pol0 = fft_pol0
+        self.fft_pol1 = fft_pol1
+
+        np.set_printoptions(legacy='1.21')
+        self._update_freq_axis()
+
+        clean_ll = getattr(self, 'psd_2d_time_repaired_pol0', None)
+        if clean_ll is None:
+            clean_ll = getattr(self, 'fft_corrected_pol0', None)
+
+        clean_rr = getattr(self, 'psd_2d_time_repaired_pol1', None)
+        if clean_rr is None:
+            clean_rr = getattr(self, 'fft_corrected_pol1', None)
+
+        self.diag_widget.update_data(
+            self.fft_pol0,
+            clean_ll,
+            freqs=self.freq_axis,
+            fft_raw_rr=self.fft_pol1,
+            fft_clean_rr=clean_rr,
+        )
+
+
+
+    def display_plot_old(self, psd_pol0, psd_pol1, fft_pol0, fft_pol1):
         # Store raw spectra and FFT coefficients
         self.psd_pol0 = psd_pol0
         self.psd_pol1 = psd_pol1
@@ -281,8 +354,24 @@ class PowerSpectrumAnalyzer():
         self.gp_vl_raw_data.addWidget(canvas)
 
     
-
     def display_corrected_plot(self, psd_pol0, psd_pol1, fft_corrected_pol0, fft_corrected_pol1):
+    
+        self.fft_corrected_pol0 = fft_corrected_pol0
+        self.fft_corrected_pol1 = fft_corrected_pol1
+        self._update_freq_axis()
+
+        self.diag_widget.update_data(
+            self.fft_pol0,
+            self.fft_corrected_pol0,
+            freqs=self.freq_axis,
+            fft_raw_rr=self.fft_pol1,
+            fft_clean_rr=self.fft_corrected_pol1,
+        )
+        
+
+
+
+    def display_corrected_plot_old(self, psd_pol0, psd_pol1, fft_corrected_pol0, fft_corrected_pol1):
         # 1. Salva matrici FFT pulite
         self.fft_corrected_pol0 = fft_corrected_pol0
         self.fft_corrected_pol1 = fft_corrected_pol1
@@ -354,8 +443,10 @@ class PowerSpectrumAnalyzer():
         threshold_pol0 = float(self.threshold_pol_left_psa_hs.value()*7/100)
         threshold_pol1 = float(self.threshold_pol_right_psa_hs.value()*7/100)
 
-        wpoints_pol_left = int(self.wpoints_pol_left_cmb.currentText())
-        wpoints_pol_right = int(self.wpoints_pol_right_cmb.currentText())
+        #wpoints_pol_left = int(self.wpoints_pol_left_cmb.currentText())
+        #wpoints_pol_right = int(self.wpoints_pol_right_cmb.currentText())
+        wpoints_pol_left = 0
+        wpoints_pol_right = 0
 
 
         # Create and start the worker thread, passing the parameter (skip_calibration) to it
@@ -420,7 +511,25 @@ class PowerSpectrumAnalyzer():
         self.thread.start()
 
 
+
     def receive_time_clean_data(self, time_clean_2d_pol0, time_clean_2d_pol1):
+        """Riceve le matrici 2D corrette nel tempo e aggiorna la diagnostica integrata."""
+        self.psd_2d_time_repaired_pol0 = time_clean_2d_pol0
+        self.psd_2d_time_repaired_pol1 = time_clean_2d_pol1
+        self._update_freq_axis()
+
+        self.diag_widget.update_data_explicit(
+            fft_raw=self.fft_pol0,
+            psd_clean_time_domain=self.psd_2d_time_repaired_pol0,
+            freqs=self.freq_axis,
+            fft_raw_rr=self.fft_pol1,
+            psd_clean_time_domain_rr=self.psd_2d_time_repaired_pol1,
+        )
+    
+
+
+
+    def receive_time_clean_data_old(self, time_clean_2d_pol0, time_clean_2d_pol1):
         """Riceve le matrici 2D corrette nel tempo e aggiorna la diagnostica avanzata."""
         self.psd_2d_time_repaired_pol0 = time_clean_2d_pol0
         self.psd_2d_time_repaired_pol1 = time_clean_2d_pol1
@@ -689,12 +798,92 @@ class PowerSpectrumAnalyzer():
 
        
 
+    def _update_freq_axis(self):
+        if self.f0 > 0 and self.bw > 0 and self.number_of_channels > 0:
+            freq = np.fft.fftfreq(self.number_of_channels, 1 / self.number_of_channels)
+            self.freq_axis = np.fft.fftshift((freq / self.number_of_channels * self.bw) + self.f0)
+        else:
+            self.freq_axis = None
 
+
+
+    
     def reset_data(self):
 
+        # 1. Reset del pannello diagnostico integrato allo stato iniziale (4 grafici vuoti su entrambe le tab)
+        if hasattr(self, 'diag_widget') and self.diag_widget is not None:
+            self.diag_widget.update_data(
+                None, None, freqs=None, fft_raw_rr=None, fft_clean_rr=None
+            )
+
+        # 2. Aggiornamento header UI
+        self.filename_val.setText('<Unknown>')
+        self.source_name_val.setText('<Unknown>')
+        self.ra_val.setText('<Unknown>')
+        self.dec_val.setText('<Unknown>')
+        self.telescope_val.setText('<Unknown>')
+        self.instrument_val.setText('<Unknown>')
+        self.frequency_val.setText('<Unknown>')
+        self.bandwidth_val.setText('<Unknown>')
+        self.sampling_time_val.setText('<Unknown>')
+        self.iterations_val.setText('<Unknown>')
+        self.interations_per_second_val.setText('<Unknown>')
+        self.points_per_iteration_val.setText('<Unknown>')
+        self.spectrum_channels_val.setText('<Unknown>')
+
+        # 3. Azzeramento esplicito di TUTTI gli array e oggetti dati
+        self.data = None
+        self.dada_file_object = None
+        self.selected_data_file = ""
+        self.destination_path = ""
+
+        self.psd_pol0 = None
+        self.psd_pol1 = None
+        self.fft_pol0 = None
+        self.fft_pol1 = None
+        self.outliers_indices_pol0 = None
+        self.outliers_indices_pol1 = None
+
+        self.fft_corrected_pol0 = None
+        self.fft_corrected_pol1 = None
+        self.psd_2d_time_repaired_pol0 = None
+        self.psd_2d_time_repaired_pol1 = None
+        self.freq_axis = None
+
+        # 4. Rilascio dei riferimenti ai QThread completati
+        self.thread = None
+        self.thread_psd_pol0 = None
+        self.thread_time_domain_corrected = None
+
+        # 5. Reset pulsanti e controlli UI
+        self.reset_buttons()
+        self.data_processing_start_psa_pbar.setValue(0)
+        self.data_processing_filter_psa_pbar.setValue(0)
+
+        self.threshold_pol_left_psa_hs.setValue(int(round(3 * 100 / self.MAX_SLIDER_VAL)))
+        self.threshold_pol_right_psa_hs.setValue(int(round(3 * 100 / self.MAX_SLIDER_VAL)))
+
+        self.iterations_lb.setText('ITERATIONS [0]')
+        self.iterations_le.setEnabled(False)
+        self.iterations_le.setText('')
+        self.statusbar.showMessage('')
+
+        # 6. Raccolta esplicita della memoria inutilizzata
+        gc.collect()
+
+
+
+
+
+
+
+
+    def reset_data_old(self):
+
         # 1. Rimozione pulita dei canvas Matplotlib (con figure.clf() per evitare leak grafici)
-        self._clear_layout_widgets(self.gp_vl_raw_data)
-        self._clear_layout_widgets(self.gp_vl_filtered_data)
+        #self._clear_layout_widgets(self.gp_vl_raw_data)
+        #self._clear_layout_widgets(self.gp_vl_filtered_data)
+        self._clear_layout_widgets(self.gp_vl_diagnostics)
 
         # Chiude ed elimina eventuale finestra di diagnostica avanzata con i vecchi riferimenti
         if hasattr(self, 'diag_dialog') and self.diag_dialog is not None:
@@ -703,10 +892,14 @@ class PowerSpectrumAnalyzer():
             self.diag_dialog = None
 
         # Ripristina i plot vuoti
-        canvas_raw_data = self.graph.create_MPL_empty_plot('RAW DATA')
-        canvas_filtered_data = self.graph.create_MPL_empty_plot('FILTERED DATA')
-        self.gp_vl_raw_data.addWidget(canvas_raw_data)
-        self.gp_vl_filtered_data.addWidget(canvas_filtered_data)
+        #canvas_raw_data = self.graph.create_MPL_empty_plot('RAW DATA')
+        #canvas_filtered_data = self.graph.create_MPL_empty_plot('FILTERED DATA')
+        #self.gp_vl_raw_data.addWidget(canvas_raw_data)
+        #self.gp_vl_filtered_data.addWidget(canvas_filtered_data)
+
+        # Initialize integrated 2x2 dual-polarization diagnostics widget (starts with 4 empty subplots)
+        self.diag_widget = DiagnosticsPanelWidget()
+        self.gp_vl_diagnostics.addWidget(self.diag_widget)
 
         # 2. Aggiornamento header UI
         self.filename_val.setText('<Unknown>')
@@ -753,8 +946,8 @@ class PowerSpectrumAnalyzer():
         self.data_processing_start_psa_pbar.setValue(0)
         self.data_processing_filter_psa_pbar.setValue(0)
 
-        self.wpoints_pol_left_cmb.setCurrentIndex(4)
-        self.wpoints_pol_right_cmb.setCurrentIndex(4)
+        #self.wpoints_pol_left_cmb.setCurrentIndex(4)
+        #self.wpoints_pol_right_cmb.setCurrentIndex(4)
 
         self.threshold_pol_left_psa_hs.setValue(int(round(3*100/self.MAX_SLIDER_VAL)))
         self.threshold_pol_right_psa_hs.setValue(int(round(3*100/self.MAX_SLIDER_VAL)))
@@ -768,3 +961,4 @@ class PowerSpectrumAnalyzer():
         gc.collect()
 
 
+    
