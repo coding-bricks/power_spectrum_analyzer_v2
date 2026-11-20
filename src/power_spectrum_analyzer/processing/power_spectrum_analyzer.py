@@ -1,24 +1,24 @@
 import os
+import gc
 import numpy as np
 import time
-from PyQt5.uic.uiparser import QtWidgets
 
 from .dada_analyzer import CreateFilteredSpectrum, CreateRawSpectrum, CreateFilteredTimeDomainSignal
 from .dada_analyzer import DetectOutliers
+from .dada_file_manager import dada_file_manager
 from .graphcreator import GraphCreator
 from .graphcreator import AdvancedDiagnosticsDialog
-from .dada_file_manager import dada_file_manager
 
 from PyQt5.QtGui import QIntValidator
 from PyQt5.QtWidgets import QFileDialog
-
+from PyQt5.uic.uiparser import QtWidgets
 
 
 class PowerSpectrumAnalyzer():
 
     WPOINTS = ['2', '4', '8', '16', '32', '64', '128', '256', '512', '1024']
     PROCESSING_METHODS = ['Z-scores']
-    MAX_SLIDER_VAL = 20
+    MAX_SLIDER_VAL = 7
 
     selected_data_file = ""
     # Some parameters for the data processing
@@ -167,6 +167,47 @@ class PowerSpectrumAnalyzer():
         else:
             self.freq_axis = None
 
+        raw_fft_ll = getattr(self, 'fft_pol0', None)
+        raw_fft_rr = getattr(self, 'fft_pol1', None)
+        clean_ll = getattr(self, 'psd_2d_time_repaired_pol0', None)
+        if clean_ll is None:
+            clean_ll = getattr(self, 'fft_corrected_pol0', None)
+        clean_rr = getattr(self, 'psd_2d_time_repaired_pol1', None)
+        if clean_rr is None:
+            clean_rr = getattr(self, 'fft_corrected_pol1', None)
+        freqs = getattr(self, 'freq_axis', None)
+
+        if not hasattr(self, 'diag_dialog') or self.diag_dialog is None or not self.diag_dialog.isVisible():
+            self.diag_dialog = AdvancedDiagnosticsDialog(
+                parent=None,
+                fft_raw=raw_fft_ll,
+                fft_clean=clean_ll,
+                freqs=freqs,
+                fft_raw_rr=raw_fft_rr,
+                fft_clean_rr=clean_rr,
+            )
+            self.diag_dialog.show()
+        else:
+            self.diag_dialog.update_data(
+                raw_fft_ll,
+                clean_ll,
+                freqs=freqs,
+                fft_raw_rr=raw_fft_rr,
+                fft_clean_rr=clean_rr,
+            )
+            self.diag_dialog.raise_()
+            self.diag_dialog.activateWindow()
+
+
+
+
+    def open_diagnostics_window_old(self):
+        if self.f0 > 0 and self.bw > 0 and self.number_of_channels > 0:
+            freq = np.fft.fftfreq(self.number_of_channels, 1 / self.number_of_channels)
+            self.freq_axis = np.fft.fftshift((freq / self.number_of_channels * self.bw) + self.f0)
+        else:
+            self.freq_axis = None
+
         raw_fft = getattr(self, 'fft_pol0', None)
         clean_fft = getattr(self, 'fft_corrected_pol0', None)
         freqs = getattr(self, 'freq_axis', None)
@@ -213,9 +254,21 @@ class PowerSpectrumAnalyzer():
 
         # Aggiorna il pop-up diagnostico se aperto
         if hasattr(self, 'diag_dialog') and self.diag_dialog is not None and self.diag_dialog.isVisible():
-            clean_fft = getattr(self, 'fft_corrected_pol0', None)
+            clean_ll = getattr(self, 'psd_2d_time_repaired_pol0', None)
+            if clean_ll is None:
+                clean_ll = getattr(self, 'fft_corrected_pol0', None)
+            clean_rr = getattr(self, 'psd_2d_time_repaired_pol1', None)
+            if clean_rr is None:
+                clean_rr = getattr(self, 'fft_corrected_pol1', None)
             freqs = getattr(self, 'freq_axis', None)
-            self.diag_dialog.update_data(self.fft_pol0, clean_fft, freqs=freqs)
+            self.diag_dialog.update_data(
+                self.fft_pol0,
+                clean_ll,
+                freqs=freqs,
+                fft_raw_rr=self.fft_pol1,
+                fft_clean_rr=clean_rr,
+            )
+
 
         # Pulizia pulita del vecchio layout RAW DATA
         self._clear_layout_widgets(self.gp_vl_raw_data)
@@ -236,9 +289,18 @@ class PowerSpectrumAnalyzer():
 
         # 2. Aggiorna diagnostica se aperta
         if hasattr(self, 'diag_dialog') and self.diag_dialog is not None and self.diag_dialog.isVisible():
-            raw_fft = getattr(self, 'fft_pol0', None)
+            raw_fft_ll = getattr(self, 'fft_pol0', None)
+            raw_fft_rr = getattr(self, 'fft_pol1', None)
             freqs = getattr(self, 'freq_axis', None)
-            self.diag_dialog.update_data(raw_fft, self.fft_corrected_pol0, freqs=freqs)
+            self.diag_dialog.update_data(
+                raw_fft_ll,
+                self.fft_corrected_pol0,
+                freqs=freqs,
+                fft_raw_rr=raw_fft_rr,
+                fft_clean_rr=self.fft_corrected_pol1,
+            )
+
+
 
         # 3. Pulizia pulita del vecchio layout FILTERED DATA
         self._clear_layout_widgets(self.gp_vl_filtered_data)
@@ -279,6 +341,7 @@ class PowerSpectrumAnalyzer():
         self.start_btn.setEnabled(value)
         self.filter_btn.setEnabled(value)
         self.reset_btn.setEnabled(value)
+        self.advanced_btn.setEnabled(value)
 
 
    
@@ -357,37 +420,24 @@ class PowerSpectrumAnalyzer():
         self.thread.start()
 
 
-
     def receive_time_clean_data(self, time_clean_2d_pol0, time_clean_2d_pol1):
         """Riceve le matrici 2D corrette nel tempo e aggiorna la diagnostica avanzata."""
         self.psd_2d_time_repaired_pol0 = time_clean_2d_pol0
         self.psd_2d_time_repaired_pol1 = time_clean_2d_pol1
 
         if hasattr(self, 'diag_dialog') and self.diag_dialog is not None and self.diag_dialog.isVisible():
-            raw_fft = getattr(self, 'fft_pol0', None)
+            raw_fft_ll = getattr(self, 'fft_pol0', None)
+            raw_fft_rr = getattr(self, 'fft_pol1', None)
             freqs = getattr(self, 'freq_axis', None)
-            
-            # Aggiorna unicamente il dialog grafico senza lanciare nuovi thread
+
             self.diag_dialog.update_data_explicit(
-                fft_raw=raw_fft, 
-                psd_clean_time_domain=self.psd_2d_time_repaired_pol0, 
-                freqs=freqs
+                fft_raw=raw_fft_ll,
+                psd_clean_time_domain=self.psd_2d_time_repaired_pol0,
+                freqs=freqs,
+                fft_raw_rr=raw_fft_rr,
+                psd_clean_time_domain_rr=self.psd_2d_time_repaired_pol1,
             )
     
-        
-        # Connect the signal from the worker thread to update the start progressbar
-        #self.thread.update_progressbar_value.connect(self.update_filter_progressbar_value)
-         # Connect the signal from the worker thread to update the filter progressbar range
-        #self.thread.update_progressbar_range.connect(self.update_filter_progressbar_range)
-        # Connect the signal from the worker thread to update the buttons in the interface
-        #self.thread.update_button_signal.connect(self.disable_buttons)
-        # Connect the signal from the worker thread to update the statusbar messages
-        #self.thread.update_statusbar_signal.connect(self.update_statusbar_message)
-        # Connect the signal from the worker thread to get the result of the processing
-        #self.thread.result_signal_psd.connect(self.display_corrected_plot)
-        # Start the thread
-        #self.thread.start()
-        #self.thread.wait()
 
 
 
@@ -422,6 +472,8 @@ class PowerSpectrumAnalyzer():
         # Skip header since already processed by the class constructor
         dada_filename.seek(4096)
         # Read the dataset
+        self.data = None # safe reset to avoid data loaded twice
+        gc.collect()   # safe reset to avoid data loaded twice      
         data = np.fromfile(dada_filename, dtype='uint8', count=-1)
         # Reshape in 4 Columns [Col0:Amplitude-Pol-Left; Col1:Phase-Pol-Left; Col2: Amplitude-Pol-Right; Col3: Phase-Pol-Right]
         data_reshaped = data.reshape(int(self.file_size/4),4)
@@ -461,20 +513,20 @@ class PowerSpectrumAnalyzer():
 
 
 
-
-    
     def open_file_dialog(self):
-        self.selected_data_file, _ = QFileDialog.getOpenFileName(
+        selected_file, _ = QFileDialog.getOpenFileName(
             None,
             "Select a .dada File",
             self.default_data_dir,
             "Dada Files (*.dada)"
         )
 
-        if self.selected_data_file:
-            _, file_extension = os.path.splitext(self.selected_data_file)
+        if selected_file:
+            _, file_extension = os.path.splitext(selected_file)
             if file_extension.lower() == ".dada":
-                print(f"File selected: {self.selected_data_file}")
+                print(f"File selected: {selected_file}")
+                self.reset_data()
+                self.selected_data_file = selected_file
                 self.load_data(self.selected_data_file)
             else:
                 self.statusbar.showMessage("Selected file is not a .dada file")
@@ -520,53 +572,8 @@ class PowerSpectrumAnalyzer():
         self.reset_btn.setEnabled(False)
         
 
-    '''
-    def save_data(self, real_uint8_pol0, imag_uint8_pol0, real_uint8_pol1, imag_uint8_pol1):
-        t_start = time.perf_counter()
-        self.statusbar.showMessage('Saving data to disk. Please wait...')
-
-        num_iterations, npoints = real_uint8_pol0.shape
-        total_samples = num_iterations * npoints
-
-        # 1. Impacchettamento veloce 2D senza hstack (costruzione diretta della matrice contigua)
-        t0 = time.perf_counter()
-        merged_data = np.empty((total_samples, 4), dtype=np.uint8)
-        merged_data[:, 0] = real_uint8_pol0.ravel()
-        merged_data[:, 1] = imag_uint8_pol0.ravel()
-        merged_data[:, 2] = real_uint8_pol1.ravel()
-        merged_data[:, 3] = imag_uint8_pol1.ravel()
-        t_pack = time.perf_counter() - t0
-
-        # 2. Aggiornamento in-place del dataset originale
-        t0 = time.perf_counter()
-        self.data[:total_samples] = merged_data
-        data_length = len(self.data)
-        t_update = time.perf_counter() - t0
-
-        # 3. Preparazione nome file e scrittura
-        t0 = time.perf_counter()
-        file_name_p = self.destination_path + '/' + self.dada_file_object.get_fbasename[0] + "_p" + self.dada_file_object.get_fextention
-
-        print('Writing header to file ' + file_name_p + ' ...')
-        self.dada_file_object.write_DADA_header(file_name_p, self.dada_file_object.get_dict)
     
-        print('Writing data to file ' + file_name_p + ' ...')
-        self.dada_file_object.write_DADA_data(file_name_p, self.data, data_length)
-        t_write = time.perf_counter() - t0
-
-        t_total = time.perf_counter() - t_start
-
-        # --- TRACCIAMENTO TEMPI ---
-        print("\n=== TEMPI SALVATAGGIO FILE DADA ===")
-        print(f" Impacchettamento 2D (ravel/direct): {t_pack*1000:.2f} ms")
-        print(f" Aggiornamento in-place self.data:   {t_update*1000:.2f} ms")
-        print(f" Scrittura Header + DADA su Disco:   {t_write*1000:.2f} ms")
-        print(f"----------------------------------------------------------")
-        print(f" TEMPO TOTALE SALVATAGGIO:           {t_total:.3f} s")
-        print("==========================================================\n")
-        
-        self.statusbar.showMessage('Saving data completed.')
-    '''
+    
 
     def save_data(self, merged_data, _unused1=None, _unused2=None, _unused3=None):
         t_start = time.perf_counter()
@@ -601,41 +608,38 @@ class PowerSpectrumAnalyzer():
         print("==========================================================\n")
         
         self.statusbar.showMessage('Saving data completed.')
+        self.disable_buttons(True)
 
 
 
-
-
-       
     def save_file_dialog(self):
-    
-    # Open the folder selection dialog
         folder_path = QFileDialog.getExistingDirectory(
             None,
             "Select a Folder",
-            "",  # You can set a starting directory here
+            "",
             QFileDialog.ShowDirsOnly
         )
-            
-        # Print the selected folder path
+
         if folder_path:
-            
             print("Selected folder:", folder_path)
             self.destination_path = folder_path
 
-            # Create and start the worker thread, passing the parameter (skip_calibration) to it
-            self.thread_time_domain_corrected = CreateFilteredTimeDomainSignal(self.fft_corrected_pol0, self.fft_corrected_pol1, 
-                self.outliers_indices_pol0, self.outliers_indices_pol1)
+            # Disabilita subito tutti i bottoni durante ricostruzione IFFT e scrittura su disco
+            self.disable_buttons(False)
+
+            self.thread_time_domain_corrected = CreateFilteredTimeDomainSignal(
+                self.fft_corrected_pol0,
+                self.fft_corrected_pol1,
+                self.outliers_indices_pol0,
+                self.outliers_indices_pol1
+            )
             self.thread_time_domain_corrected.update_statusbar_signal.connect(self.update_statusbar_message)
             self.thread_time_domain_corrected.result_signal_filtered_time_domain.connect(self.save_data)
-            # Start the thread
             self.thread_time_domain_corrected.start()
-            #self.thread_time_domain_corrected.wait() # wait until the QThread is completed
-        
         else:
-            
             print("No folder selected.")
             self.statusbar.showMessage('No folder selected. Data can not be saved.')
+
 
 
 
@@ -684,29 +688,27 @@ class PowerSpectrumAnalyzer():
         self.statusbar.showMessage(value)
 
        
-    
-        
+
+
     def reset_data(self):
 
-        # Remove plots from the graph areas
-        if(self.gp_vl_raw_data.count() > 0):
+        # 1. Rimozione pulita dei canvas Matplotlib (con figure.clf() per evitare leak grafici)
+        self._clear_layout_widgets(self.gp_vl_raw_data)
+        self._clear_layout_widgets(self.gp_vl_filtered_data)
 
-            for i in reversed(range(self.gp_vl_raw_data.count())): 
-                self.gp_vl_raw_data.itemAt(i).widget().deleteLater()
+        # Chiude ed elimina eventuale finestra di diagnostica avanzata con i vecchi riferimenti
+        if hasattr(self, 'diag_dialog') and self.diag_dialog is not None:
+            self.diag_dialog.close()
+            self.diag_dialog.deleteLater()
+            self.diag_dialog = None
 
-        if(self.gp_vl_filtered_data.count() > 0):
-
-            for i in reversed(range(self.gp_vl_filtered_data.count())): 
-                self.gp_vl_filtered_data.itemAt(i).widget().deleteLater()
-
-        # Add an empty plot in the plot area
-        # self.graph = GraphCreator()
+        # Ripristina i plot vuoti
         canvas_raw_data = self.graph.create_MPL_empty_plot('RAW DATA')
         canvas_filtered_data = self.graph.create_MPL_empty_plot('FILTERED DATA')
         self.gp_vl_raw_data.addWidget(canvas_raw_data)
         self.gp_vl_filtered_data.addWidget(canvas_filtered_data)
 
-        # Update the header
+        # 2. Aggiornamento header UI
         self.filename_val.setText('<Unknown>')
         self.source_name_val.setText('<Unknown>')
         self.ra_val.setText('<Unknown>')
@@ -721,40 +723,48 @@ class PowerSpectrumAnalyzer():
         self.points_per_iteration_val.setText('<Unknown>')
         self.spectrum_channels_val.setText('<Unknown>')
 
-        # Reset data variables
-        self.data = None # variable containing the whole dataset reshaped (n raws x 4 columns) which is loaded with the button 'Load'
+        # 3. Azzeramento esplicito di TUTTI gli array e oggetti dati
+        self.data = None
         self.dada_file_object = None
-        
-        self.psd_pol0 = None # the raw power spectrum density for pol0
-        self.psd_pol1 = None # the raw power spectrum density for pol1
-        self.fft_pol0 = None # the raw fft coefficients for pol0
-        self.fft_pol1 = None # the raw fft coefficients for pol1
+        self.selected_data_file = ""
+        self.destination_path = ""
+
+        self.psd_pol0 = None
+        self.psd_pol1 = None
+        self.fft_pol0 = None
+        self.fft_pol1 = None
         self.outliers_indices_pol0 = None
         self.outliers_indices_pol1 = None
 
         self.fft_corrected_pol0 = None
         self.fft_corrected_pol1 = None
+        self.psd_2d_time_repaired_pol0 = None
+        self.psd_2d_time_repaired_pol1 = None
+        self.freq_axis = None
 
-        self.destination_path = ""
 
-        # Reset button status
+        # 4. Rilascio dei riferimenti ai QThread completati
+        self.thread = None
+        self.thread_psd_pol0 = None
+        self.thread_time_domain_corrected = None
+
+        # 5. Reset pulsanti e controlli UI
         self.reset_buttons()
-        
-        # Reset filter widgets
         self.data_processing_start_psa_pbar.setValue(0)
         self.data_processing_filter_psa_pbar.setValue(0)
 
-        # Set visible item of the combobox dropdown list 
         self.wpoints_pol_left_cmb.setCurrentIndex(4)
         self.wpoints_pol_right_cmb.setCurrentIndex(4)
-       
-        # Set threshold values
-        self.threshold_pol_left_psa_hs.setValue(int(round(3*100/self.MAX_SLIDER_VAL))) # 7 corresponds to 100
-        self.threshold_pol_right_psa_hs.setValue(int(round(3*100/self.MAX_SLIDER_VAL))) # 7 corresponds to 100
 
-        # Set Iteration label and textfield
+        self.threshold_pol_left_psa_hs.setValue(int(round(3*100/self.MAX_SLIDER_VAL)))
+        self.threshold_pol_right_psa_hs.setValue(int(round(3*100/self.MAX_SLIDER_VAL)))
+
         self.iterations_lb.setText('ITERATIONS [0]')
         self.iterations_le.setEnabled(False)
         self.iterations_le.setText('')
-
         self.statusbar.showMessage('')
+
+        # 6. Raccolta esplicita della memoria inutilizzata
+        gc.collect()
+
+
