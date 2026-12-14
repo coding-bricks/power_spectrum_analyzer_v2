@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "power-spectrum-analyzer"
+name = "keros"
 version = "0.1.0"
 description = "High-performance RFI identification, spectrum analysis, and signal cleaning suite for radio astronomy data"
 readme = "README.md"
@@ -31,13 +31,13 @@ dev = [
 ]
 
 [project.scripts]
-keros = "power_spectrum_analyzer.main:main"
+keros = "keros.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-power_spectrum_analyzer = [
+keros = [
     "config.ini",
     "gui/*.ui",
     "gui/*.png",

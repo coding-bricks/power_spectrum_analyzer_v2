@@ -11,7 +11,7 @@ from PyQt5.QtCore import Qt
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.dirname(SCRIPT_DIR))
 
-from power_spectrum_analyzer.processing.power_spectrum_analyzer import PowerSpectrumAnalyzer
+from keros.processing.power_spectrum_analyzer import PowerSpectrumAnalyzer
 
 
 class MainUI(QMainWindow):
