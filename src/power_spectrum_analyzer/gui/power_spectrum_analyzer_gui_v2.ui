@@ -2885,7 +2885,7 @@ background-color: rgb(133, 130, 129);
           <property name="maximumSize">
            <size>
             <width>430</width>
-            <height>120</height>
+            <height>100</height>
            </size>
           </property>
           <property name="font">
@@ -2950,9 +2950,9 @@ color: rgb(255, 255, 255);*//*
            <property name="geometry">
             <rect>
              <x>5</x>
-             <y>32</y>
+             <y>38</y>
              <width>421</width>
-             <height>71</height>
+             <height>51</height>
             </rect>
            </property>
            <layout class="QVBoxLayout" name="filtering_parameters_pol_left_psa_vl">
@@ -3022,7 +3022,7 @@ color: rgb(80,80,80);</string>
           <property name="maximumSize">
            <size>
             <width>430</width>
-            <height>120</height>
+            <height>100</height>
            </size>
           </property>
           <property name="styleSheet">
@@ -3059,9 +3059,9 @@ color: rgb(255, 255, 255);*//*
            <property name="geometry">
             <rect>
              <x>5</x>
-             <y>39</y>
+             <y>37</y>
              <width>421</width>
-             <height>61</height>
+             <height>51</height>
             </rect>
            </property>
            <layout class="QVBoxLayout" name="filtering_parameters_pol_right_psa_vl">
@@ -3081,7 +3081,7 @@ color: rgb(255, 255, 255);*//*
              <number>5</number>
             </property>
             <item>
-             <layout class="QGridLayout" name="filtering_parameters_pol_right_psa_gl" rowstretch="10" columnstretch="10,10">
+             <layout class="QGridLayout" name="filtering_parameters_pol_right_psa_gl" rowstretch="10" columnstretch="10,10" rowminimumheight="100">
               <property name="spacing">
                <number>10</number>
               </property>
@@ -3631,21 +3631,6 @@ color: rgb(80,80,80);
           <property name="horizontalSpacing">
            <number>20</number>
           </property>
-          <item row="3" column="5">
-           <widget class="QLabel" name="frequency_val">
-            <property name="font">
-             <font>
-              <pointsize>12</pointsize>
-             </font>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">color: rgb(87, 96, 134);</string>
-            </property>
-            <property name="text">
-             <string>&lt;unknown&gt;</string>
-            </property>
-           </widget>
-          </item>
           <item row="2" column="1">
            <widget class="QLabel" name="source_name_val">
             <property name="font">
@@ -3658,23 +3643,6 @@ color: rgb(80,80,80);
             </property>
             <property name="text">
              <string>&lt;unknown&gt;</string>
-            </property>
-           </widget>
-          </item>
-          <item row="4" column="0">
-           <widget class="QLabel" name="bandwidth_lb">
-            <property name="font">
-             <font>
-              <pointsize>12</pointsize>
-              <italic>false</italic>
-             </font>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">border: 0px;
-color: rgb(80,80,80);</string>
-            </property>
-            <property name="text">
-             <string>BW [MHz]</string>
             </property>
            </widget>
           </item>
@@ -3691,27 +3659,12 @@ color: rgb(80,80,80);</string>
 color: rgb(80,80,80);</string>
             </property>
             <property name="text">
-             <string>DEC [J2000, deg]</string>
+             <string>DEC [hms]</string>
             </property>
            </widget>
           </item>
           <item row="3" column="1">
            <widget class="QLabel" name="telescope_val">
-            <property name="font">
-             <font>
-              <pointsize>12</pointsize>
-             </font>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">color: rgb(87, 96, 134);</string>
-            </property>
-            <property name="text">
-             <string>&lt;unknown&gt;</string>
-            </property>
-           </widget>
-          </item>
-          <item row="4" column="1">
-           <widget class="QLabel" name="bandwidth_val">
             <property name="font">
              <font>
               <pointsize>12</pointsize>
@@ -3737,23 +3690,6 @@ color: rgb(80,80,80);</string>
             </property>
             <property name="text">
              <string>&lt;unknown&gt;</string>
-            </property>
-           </widget>
-          </item>
-          <item row="4" column="2">
-           <widget class="QLabel" name="sampling_time_lb">
-            <property name="font">
-             <font>
-              <pointsize>12</pointsize>
-              <italic>false</italic>
-             </font>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">border: 0px;
-color: rgb(80,80,80);</string>
-            </property>
-            <property name="text">
-             <string>SAMP. TIME [us] </string>
             </property>
            </widget>
           </item>
@@ -3809,21 +3745,6 @@ color: rgb(80,80,80);</string>
             </property>
             <property name="text">
              <string>FILE</string>
-            </property>
-           </widget>
-          </item>
-          <item row="4" column="3">
-           <widget class="QLabel" name="sampling_time_val">
-            <property name="font">
-             <font>
-              <pointsize>12</pointsize>
-             </font>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">color: rgb(87, 96, 134);</string>
-            </property>
-            <property name="text">
-             <string>&lt;unknown&gt;</string>
             </property>
            </widget>
           </item>
@@ -3906,7 +3827,7 @@ color: rgb(80,80,80);</string>
 color: rgb(80,80,80);</string>
             </property>
             <property name="text">
-             <string>RA [J2000, deg]</string>
+             <string>RA [hms]</string>
             </property>
            </widget>
           </item>
@@ -4029,23 +3950,6 @@ color: rgb(80,80,80);</string>
             </property>
            </widget>
           </item>
-          <item row="3" column="4">
-           <widget class="QLabel" name="frequency_lb">
-            <property name="font">
-             <font>
-              <pointsize>12</pointsize>
-              <italic>false</italic>
-             </font>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">border: 0px;
-color: rgb(80,80,80);</string>
-            </property>
-            <property name="text">
-             <string>FREQUENCY [MHz]</string>
-            </property>
-           </widget>
-          </item>
           <item row="3" column="2">
            <widget class="QLabel" name="instrument_lb">
             <property name="font">
@@ -4092,6 +3996,102 @@ color: rgb(80,80,80);</string>
             </property>
             <property name="text">
              <string>POINTS/ITERATION</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="5">
+           <widget class="QLabel" name="sampling_time_val">
+            <property name="font">
+             <font>
+              <pointsize>12</pointsize>
+             </font>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">color: rgb(87, 96, 134);</string>
+            </property>
+            <property name="text">
+             <string>&lt;unknown&gt;</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="4">
+           <widget class="QLabel" name="sampling_time_lb">
+            <property name="font">
+             <font>
+              <pointsize>12</pointsize>
+              <italic>false</italic>
+             </font>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border: 0px;
+color: rgb(80,80,80);</string>
+            </property>
+            <property name="text">
+             <string>SAMP. TIME [us] </string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="3">
+           <widget class="QLabel" name="bandwidth_val">
+            <property name="font">
+             <font>
+              <pointsize>12</pointsize>
+             </font>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">color: rgb(87, 96, 134);</string>
+            </property>
+            <property name="text">
+             <string>&lt;unknown&gt;</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="2">
+           <widget class="QLabel" name="bandwidth_lb">
+            <property name="font">
+             <font>
+              <pointsize>12</pointsize>
+              <italic>false</italic>
+             </font>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border: 0px;
+color: rgb(80,80,80);</string>
+            </property>
+            <property name="text">
+             <string>BW [MHz]</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="0">
+           <widget class="QLabel" name="frequency_lb">
+            <property name="font">
+             <font>
+              <pointsize>12</pointsize>
+              <italic>false</italic>
+             </font>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">border: 0px;
+color: rgb(80,80,80);</string>
+            </property>
+            <property name="text">
+             <string>FREQUENCY [MHz]</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="1">
+           <widget class="QLabel" name="frequency_val">
+            <property name="font">
+             <font>
+              <pointsize>12</pointsize>
+             </font>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">color: rgb(87, 96, 134);</string>
+            </property>
+            <property name="text">
+             <string>&lt;unknown&gt;</string>
             </property>
            </widget>
           </item>
